@@ -43,3 +43,42 @@ jobs:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
         with:
           args: -Dsonar.qualitygate.wait=true
+
+deploy:
+    name: Implantação Contínua (CD)
+    needs: ci
+    runs-on: self-hosted
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+
+    steps:
+      - name: Clonar ou atualizar código no servidor
+        run: |
+          APP_DIR="/opt/django-app"
+          if [ ! -d "$APP_DIR/.git" ]; then
+            git clone https://github.com/golias6622/projeto-final-manutencao-cicd.git "$APP_DIR"
+          fi
+          cd "$APP_DIR"
+          git fetch origin main
+          git reset --hard origin/main
+
+      - name: Configurar ambiente virtual e dependências
+        run: |
+          cd /opt/django-app
+          if [ ! -d "venv" ]; then
+            python3 -m venv venv
+          fi
+          ./venv/bin/pip install --upgrade pip
+          ./venv/bin/pip install -r requirements.txt
+
+      - name: Aplicar migrações e reiniciar aplicação
+        run: |
+          cd /opt/django-app
+          ./venv/bin/python manage.py migrate --noinput
+          pkill -f "manage.py runserver" || true
+          nohup ./venv/bin/python manage.py runserver 0.0.0.0:8000 > /opt/django-app/django.log 2>&1 &
+          sleep 3
+
+      - name: Verificar funcionamento da API (Smoke Test)
+        run: |
+          curl -f http://localhost:8000/admin/login/ || exit 1
+          echo "Aplicação implantada e respondendo na porta 8000!"

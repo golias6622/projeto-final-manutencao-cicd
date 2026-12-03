@@ -44,3 +44,21 @@ def test_token_auth_with_valid_user():
     )
     assert response.status_code == 200
     assert "token" in response.data
+
+
+def test_swagger_endpoint_returns_200():
+    """Verifica se a interface Swagger responde com sucesso."""
+    response = APIClient().get("/swagger/")
+    assert response.status_code == 200
+
+
+@pytest.mark.django_db
+def test_token_auth_rejects_invalid_credentials():
+    """Verifica se credenciais inválidas são rejeitadas sem emitir token."""
+    response = APIClient().post(
+        "/api/token-auth/",
+        {"username": "usuario_inexistente", "password": "senha_invalida"},
+        format="json",
+    )
+    assert response.status_code == 400
+    assert "token" not in response.json()

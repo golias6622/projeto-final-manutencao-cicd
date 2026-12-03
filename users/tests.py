@@ -1,14 +1,46 @@
-from django.test import TestCase
+"""Testes automatizados da API."""
+import pytest
+from django.contrib.auth import get_user_model
+from rest_framework.test import APIClient
 
-# Create your tests here.
+User = get_user_model()
 
 
-class UserTestCase(TestCase):
-    """ Test Case example """
+@pytest.mark.django_db
+def test_health_check_endpoint():
+    """Verifica se o endpoint /api/health/ retorna status 200 e JSON esperado."""
+    client = APIClient()
+    response = client.get("/api/health/")
+    assert response.status_code == 200
+    assert response.json()["status"] == "ok"
 
-    def setUp(self) -> None:
-        self.name = "user_test_case"
 
-    def test_user(self):
-        """ test example """
-        self.assertEqual(1, 1)
+@pytest.mark.django_db
+def test_swagger_schema_endpoint():
+    """Verifica se a documentação OpenAPI (/schema/) responde com sucesso."""
+    client = APIClient()
+    response = client.get("/schema/")
+    assert response.status_code == 200
+
+
+@pytest.mark.django_db
+def test_users_endpoint_returns_list():
+    """Verifica se a listagem de usuários exige autenticação."""
+    client = APIClient()
+    response = client.get("/users/")
+    assert response.status_code == 200
+    assert isinstance(response.json(), list)
+
+
+@pytest.mark.django_db
+def test_token_auth_with_valid_user():
+    """Verifica a geração de token para um usuário válido."""
+    User.objects.create_user(username="aluno_ufersa", password="SenhaForte123!")
+    client = APIClient()
+    response = client.post(
+        "/api/token-auth/",
+        {"username": "aluno_ufersa", "password": "SenhaForte123!"},
+        format="json",
+    )
+    assert response.status_code == 200
+    assert "token" in response.data

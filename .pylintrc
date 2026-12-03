@@ -1,0 +1,21 @@
+[MASTER]
+load-plugins=pylint_django
+django-settings-module=config.settings
+ignore=.venv,migrations
+ignore-patterns=0001_initial.py
+
+[MESSAGES CONTROL]
+disable=
+    C0114,
+    C0115,
+    C0116,
+    C0304,
+    C0415,
+    E5142,
+    R0901,
+    R0903,
+    W0611,
+    W0613
+
+[FORMAT]
+max-line-length=100

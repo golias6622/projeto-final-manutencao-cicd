@@ -1,0 +1,9 @@
+repos:
+  - repo: local
+    hooks:
+      - id: pylint
+        name: pylint
+        entry: pylint --rcfile=.pylintrc config users
+        language: system
+        types: [python]
+        pass_filenames: false

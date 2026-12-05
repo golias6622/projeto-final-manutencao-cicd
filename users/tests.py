@@ -62,3 +62,8 @@ def test_token_auth_rejects_invalid_credentials():
     )
     assert response.status_code == 400
     assert "token" not in response.json()
+
+def test_health_check(client):
+    """Testa o endpoint de verificação de saúde da API."""
+    response = client.get("/api/health/")
+    assert response.status_code == 200

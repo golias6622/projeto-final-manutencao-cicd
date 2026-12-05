@@ -60,5 +60,5 @@ def test_token_auth_rejects_invalid_credentials():
         {"username": "usuario_inexistente", "password": "senha_invalida"},
         format="json",
     )
-    assert response.status_code == 200
+    assert response.status_code == 400
     assert "token" not in response.json()

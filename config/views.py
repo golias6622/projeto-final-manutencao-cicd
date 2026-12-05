@@ -7,4 +7,4 @@ from rest_framework.response import Response
 def health_check(request):
     """Endpoint de verificação de saúde da API."""
     _ = request
-    return Response({"status": "ok", "service": "django-quickproject-cicd"}, status=200)
+    return Response({"status": "ok", "service": "django-quickproject-cicd", "version": "1.1.0"}, status=200)

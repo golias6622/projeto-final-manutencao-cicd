@@ -1,3 +1,57 @@
+# Projeto final de Manutenção de Software
+
+API Django REST Framework baseada no [DRF Quick Project](https://github.com/lisa-ufersa/django-quickproject). O trabalho automatiza a verificação, os testes e a implantação da API em um ambiente Linux de laboratório.
+
+## Executar localmente
+
+Clone o repositório do grupo, entre na pasta clonada e use Python 3.11. A configuração local usa SQLite e dispensa credenciais externas.
+
+**Windows (PowerShell)**
+
+```powershell
+python3.11 -m venv venv
+.\venv\Scripts\python.exe -m pip install -r requirements.txt
+.\venv\Scripts\python.exe manage.py migrate
+.\venv\Scripts\python.exe manage.py runserver
+```
+
+Se sua instalação do Windows disponibilizar o lançador `py`, você também pode criar o ambiente com `py -3.11 -m venv venv`.
+
+**Linux (Bash)**
+
+```bash
+python3.11 -m venv venv
+source venv/bin/activate
+python -m pip install -r requirements.txt
+python manage.py migrate
+python manage.py runserver
+```
+
+Com o servidor ativo, abra o [Swagger](http://127.0.0.1:8000/swagger/) ou consulte [o endpoint de saúde](http://127.0.0.1:8000/api/health/). O endpoint de saúde retorna HTTP 200 com `status: ok` e a identificação do serviço no campo `service`.
+
+## Rodar as verificações
+
+Com o ambiente virtual ativo, na raiz do repositório, execute:
+
+```bash
+python -m pre_commit run --all-files
+python -m pytest -q
+```
+
+No PowerShell, ative o ambiente nesse terminal com `.\venv\Scripts\Activate.ps1`. O pre-commit chama o Pylint e usa o executável instalado no ambiente virtual. O pytest pode rodar com o servidor local desligado.
+
+## Pipeline de CI/CD
+
+O [workflow](.github/workflows/ci.yml) executa Pylint, pytest com cobertura e SonarQube Cloud em pull requests para a `main` e em pushes na `main`. A análise do SonarQube usa o segredo `SONAR_TOKEN` configurado no GitHub e aguarda o resultado do Quality Gate.
+
+Em um push na `main`, após a CI passar, o job de implantação usa o runner self-hosted no Linux. O runner atualiza `/opt/django-app` para o SHA aprovado, instala as dependências, aplica as migrações, reinicia o Django e registra no log a resposta de `/api/health/`. Em um ambiente temporário como o Killercoda, mantenha a sessão Linux aberta e o runner registrado e online durante a implantação.
+
+Os resultados e os logs de cada etapa estão no [GitHub Actions](https://github.com/golias6622/projeto-final-manutencao-cicd/actions).
+
+## Tutorial do projeto-base
+
+O material a seguir foi herdado do projeto-base e inclui exemplos didáticos, como o aplicativo de livraria. Para executar a versão do grupo, siga as instruções acima.
+
 ### Bem-vindo ao DRF Quick Project!
 
 Nesta experiência de aprendizado interativa, você aprenderá uma breve visão sobre o desenvolvimento de Web APIs com Django Rest Framework (DRF). Seja você iniciante em Django ou já familiarizado com ele, este projeto fornecerá uma abordagem prática e passo a passo para criar APIs RESTful rapidamente.

@@ -62,7 +62,8 @@ jobs:
           fi
           cd "$APP_DIR"
           git fetch origin main
-          git reset --hard origin/main
+          git reset --hard "$GITHUB_SHA"
+          git log -1 --oneline
 
       - name: Configurar ambiente virtual e dependências
         run: |
@@ -83,5 +84,6 @@ jobs:
 
       - name: Verificar funcionamento da API (Smoke Test)
         run: |
-          curl -f http://localhost:8000/admin/login/ || exit 1
-          echo "Aplicação implantada e respondendo na porta 8000!"
+          curl --fail --silent --show-error --retry 5 --retry-connrefused \
+            --max-time 5 http://localhost:8000/api/health/ || exit 1
+          echo

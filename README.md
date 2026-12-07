@@ -1,3 +1,46 @@
+flowchart TD
+    %% Gatilhos do Workflow
+    A([Push na branch main<br/>ou Pull Request]) --> B[Job 1: Qualidade, testes e análise estática<br/>Runner: ubuntu-latest]
+
+    %% Etapas do Job 1 (CI)
+    subgraph CI ["Job 1: Integração Contínua (ci)"]
+        direction TB
+        B --> C[Baixar código<br/>actions/checkout@v6]
+        C --> D[Configurar Python 3.11<br/>actions/setup-python@v6]
+        D --> E[Instalar dependências<br/>pip install -r requirements.txt]
+        E --> F[Análise de Estilo / Lint<br/>Pylint via pre-commit]
+        F -->|Falha no Lint| X1([❌ Pipeline Bloqueado<br/>Deploy Skipped])
+        F -->|Aprovado| G[Testes e Cobertura<br/>pytest + coverage xml]
+        G -->|Falha nos Testes| X2([❌ Pipeline Bloqueado<br/>Deploy Skipped])
+        G -->|Aprovado| H[Análise Estática<br/>SonarQube Cloud]
+        H -->|Quality Gate Failed| X3([❌ Pipeline Bloqueado<br/>Deploy Skipped])
+    end
+
+    %% Transição condicional para o Job 2 (CD)
+    H -->|Quality Gate Passed| I{É push na<br/>branch main?}
+    I -->|Não - Pull Request| Z1([✅ Validação de PR Concluída<br/>Sem deploy])
+    I -->|Sim - Push na main| J[Job 2: Implantação Contínua - CD<br/>Runner: self-hosted Ubuntu 24.04]
+
+    %% Etapas do Job 2 (CD)
+    subgraph CD ["Job 2: Implantação Contínua (deploy)"]
+        direction TB
+        J --> K[Clonar ou atualizar repositório<br/>/opt/django-app]
+        K --> L[Configurar ambiente virtual<br/>venv + requirements.txt]
+        L --> M[Aplicar migrações e reiniciar servidor<br/>manage.py migrate + runserver :8000]
+        M --> N[Smoke Test da API<br/>curl -f /api/health/ ou /admin/login/]
+        N -->|Falha na resposta| X4([❌ Falha no Deploy])
+        N -->|HTTP 200 OK| Z2([🚀 Aplicação Implantada<br/>e Validada em Produção])
+    end
+
+    %% Estilos
+    classDef success fill:#d4edda,stroke:#28a745,stroke-width:2px,color:#155724;
+    classDef failure fill:#f8d7da,stroke:#dc3545,stroke-width:2px,color:#721c24;
+    classDef process fill:#e8f0fe,stroke:#1a73e8,stroke-width:1.5px,color:#174ea6;
+
+    class Z1,Z2 success;
+    class X1,X2,X3,X4 failure;
+    class B,C,D,E,F,G,H,J,K,L,M,N process;
+
 ### Bem-vindo ao DRF Quick Project!
 
 Nesta experiência de aprendizado interativa, você aprenderá uma breve visão sobre o desenvolvimento de Web APIs com Django Rest Framework (DRF). Seja você iniciante em Django ou já familiarizado com ele, este projeto fornecerá uma abordagem prática e passo a passo para criar APIs RESTful rapidamente.
